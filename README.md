@@ -46,6 +46,25 @@ date1.setMonth(1)
 date1.setYear(2054)
 ```
 
+## Supported dates
+
+Conversions cover **1975/01/01–2090/12/30 BS** (13 April 1918–13 April 2034 AD), inclusive.
+
+```js
+new NepaliDate(new Date(1918, 3, 13)).format('YYYY/MM/DD') // '1975/01/01'
+new NepaliDate('1999/12/31').getAD() // { year: 1943, month: 3, date: 13, day: 2 }
+```
+
+The 1975–1999 BS rows use the [sambat calendar table](https://github.com/rjach/sambat/blob/32014630fb0fd63937736f4fe3b9d81d519b0d17/data/calendar.csv) ([license](licenses/sambat/LICENSE), [notice](licenses/sambat/NOTICE)). They are based on comparisons of existing tables and have not been verified month by month against original calendars. The converter uses the values chosen by sambat. Its [evidence notes](https://github.com/rjach/sambat/blob/32014630fb0fd63937736f4fe3b9d81d519b0d17/data/README.md#disputed-rows) show alternative month lengths that change conversions over these spans:
+
+| BS year | Affected Gregorian dates (inclusive) |
+| --- | --- |
+| 1989 | 15 November–14 December 1932 |
+| 1991 | 15 December 1934–13 January 1935 |
+| 1993 | 15 July–15 August 1936 |
+
+Other historical discrepancies may exist. Check an original calendar or source record when an exact historical date is required.
+
 ## API
 
 ### Constructors

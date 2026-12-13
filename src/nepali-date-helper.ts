@@ -17,7 +17,7 @@ export interface IAdBs {
 }
 
 /**
- * The constant storing nepali date month days mappings for each year starting from 2000 BS
+ * The constant storing Nepali month lengths for each supported year.
  */
 const yearMonthDaysMapping: number[][] = Object.values(dateConfigMap).map((year) =>
   Object.values(year)
@@ -50,9 +50,9 @@ const yearDaysMapping: number[][] = yearMonthDaysMapping.map((yearMappings: numb
 })
 
 /**
- * Max possible Day
+ * Number of supported days, from 1918-04-13 to 2034-04-13 inclusive.
  */
-const MAX_DAY = 33238
+const MAX_DAY = 42370
 
 if (daysPassed !== MAX_DAY) {
   throw new Error('Invalid constant initialization for Nepali Date.')
@@ -83,7 +83,9 @@ export const KTM_TIMEZONE_OFFSET = 20700000
 /**
  * @ignore
  */
-export const EPOCH_YEAR = 2000
+export const EPOCH_YEAR = 1975
+
+const DATE_OUT_OF_RANGE = `The date doesn't fall within ${EPOCH_YEAR}/01/01 - 2090/12/30`
 /**
  * @ignore
  */
@@ -157,21 +159,21 @@ export const formatObj = {
 }
 
 /**
- * Epoch in english date
+ * Gregorian day immediately before 1975/01/01 BS (1918-04-13 AD).
+ * The conversion counts the first supported day as day 1.
  */
 const beginEnglish = {
-  year: 1943,
+  year: 1918,
   month: 3,
-  date: 13,
-  day: 3,
+  date: 12,
 }
 
 /**
  * `findPassedDays` calculates the days passed from the epoch time.
  *  If the days are beyond boundary MIN_DAY and MAX_DAY throws error.
- * @param year Year between 2000-2009 of nepali date
- * @param month Month Index which can be negative or positive and can be any number but should be within range of year 2000-2090
- * @param date Date which can be negative or positive and can be any number but should be within range of year 2000-2090
+ * @param year Bikram Sambat year between 1975 and 2090.
+ * @param month Zero-based month index, which can overflow into another supported year.
+ * @param date Day of the month, which can overflow within the supported range.
  * @returns Number of days passed since epoch time from the given date,month and year.
  */
 export function findPassedDays(year: number, month: number, date: number) {
@@ -192,7 +194,7 @@ export function findPassedDays(year: number, month: number, date: number) {
     }
     return daysPassed
   } catch {
-    throw new Error("The date doesn't fall within 2000/01/01 - 2090/12/30")
+    throw new Error(DATE_OUT_OF_RANGE)
   }
 }
 
@@ -200,7 +202,7 @@ export { monthDaysMappings, yearDaysMapping }
 
 /**
  * `mapDaysToDate` finds the date where the the given day lies from the epoch date
- * If the daysPassed is on the date 2000/01/01 then it will be 1. Similarly, every day adds on from then
+ * The first supported date, 1975/01/01 BS, is day 1.
  * If the days are beyond boundary MIN_DAY and MAX_DAY throws error.
  * @param daysPassed The number of days passed since nepali date epoch time
  * @returns date values in object implementing IYearMonthDate interface
@@ -237,7 +239,9 @@ export function findPassedDaysAD(year: number, month: number, date: number) {
 }
 
 export function mapDaysToDateAD(daysPassed: number) {
-  const mappedDate = new Date(Date.UTC(1943, 3, 13 + daysPassed))
+  const mappedDate = new Date(
+    Date.UTC(beginEnglish.year, beginEnglish.month, beginEnglish.date + daysPassed)
+  )
   return {
     year: mappedDate.getUTCFullYear(),
     month: mappedDate.getUTCMonth(),
@@ -257,7 +261,7 @@ export function convertToAD(bsDateObject: IYearMonthDate): IAdBs {
       BS: { ...BS, day: AD.day },
     }
   } catch {
-    throw new Error("The date doesn't fall within 2000/01/01 - 2090/12/30")
+    throw new Error(DATE_OUT_OF_RANGE)
   }
 }
 
@@ -276,7 +280,7 @@ export function convertToBS(adDateObject: Date): IAdBs {
       BS: { ...BS, day: AD.day },
     }
   } catch {
-    throw new Error("The date doesn't fall within 2000/01/01 - 2090/12/30")
+    throw new Error(DATE_OUT_OF_RANGE)
   }
 }
 

@@ -35,7 +35,8 @@
     "./*": "./*"
   },
   "files": [
-    "dist"
+    "dist",
+    "licenses"
   ],
   "author": "Subesh Bhandari <subeshb1@gmail.com>",
   "repository": {
