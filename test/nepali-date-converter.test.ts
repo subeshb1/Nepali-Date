@@ -57,18 +57,36 @@ describe('NepaliDate to English', () => {
     })
   })
 
-  it('throws for AD dates before 2000/01/01 BS', () => {
+  it('converts both sides of the old 2000/01/01 BS boundary', () => {
     expect(new NepaliDate(new Date(1943, 3, 14)).getBS()).toEqual({
       date: 1,
       day: 3,
       month: 0,
       year: 2000,
     })
-    expect(() => new NepaliDate(new Date(1943, 3, 12))).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
+    expect(new NepaliDate(new Date(1943, 3, 13)).format('YYYY/MM/DD')).toBe('1999/12/31')
+    expect(new NepaliDate('1999/12/31').getAD()).toEqual({
+      year: 1943,
+      month: 3,
+      date: 13,
+      day: 2,
+    })
+    expect(new NepaliDate(2000, 0, 0).format('YYYY/MM/DD')).toBe('1999/12/31')
+  })
+
+  it('converts the first supported day and a historical leap day in both directions', () => {
+    expect(new NepaliDate(1975, 0, 1).toJsDate()).toEqual(new Date(1918, 3, 13))
+    expect(new NepaliDate(new Date(1918, 3, 13)).format('YYYY/MM/DD')).toBe('1975/01/01')
+    expect(new NepaliDate('1976/11/18').toJsDate()).toEqual(new Date(1920, 1, 29))
+    expect(new NepaliDate(new Date(1920, 1, 29)).format('YYYY/MM/DD')).toBe('1976/11/18')
+  })
+
+  it('throws for AD dates before 1975/01/01 BS', () => {
+    expect(() => new NepaliDate(new Date(1918, 3, 12))).toThrow(
+      "The date doesn't fall within 1975/01/01 - 2090/12/30"
     )
     expect(() => new NepaliDate(new Date(1900, 0, 1))).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
+      "The date doesn't fall within 1975/01/01 - 2090/12/30"
     )
   })
 

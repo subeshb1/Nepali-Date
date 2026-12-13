@@ -172,36 +172,23 @@ describe('findPassedDays', () => {
   })
 
   it("throws if the the date doesn't lie within the nepali date boundary", () => {
-    expect(() => findPassedDays(2000, -1, -1)).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
-    )
-    expect(() => findPassedDays(2000, -100, -1)).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
-    )
-    expect(() => findPassedDays(2090, 11, 31)).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
-    )
-    expect(() => findPassedDays(2090, 11, 3001)).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
-    )
-    expect(() => findPassedDays(2000, 0, -31)).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
-    )
-    expect(() => findPassedDays(2091, 1, 1)).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
-    )
-    expect(() => findPassedDays(1999, 1, 1)).toThrow(
-      "The date doesn't fall within 2000/01/01 - 2090/12/30"
-    )
+    const outOfRange = "The date doesn't fall within 1975/01/01 - 2090/12/30"
+    expect(() => findPassedDays(1975, -1, -1)).toThrow(outOfRange)
+    expect(() => findPassedDays(1975, -100, -1)).toThrow(outOfRange)
+    expect(() => findPassedDays(2090, 11, 31)).toThrow(outOfRange)
+    expect(() => findPassedDays(2090, 11, 3001)).toThrow(outOfRange)
+    expect(() => findPassedDays(1975, 0, -31)).toThrow(outOfRange)
+    expect(() => findPassedDays(2091, 1, 1)).toThrow(outOfRange)
+    expect(() => findPassedDays(1974, 1, 1)).toThrow(outOfRange)
   })
 })
 
 describe('mapDaysToDate', () => {
   it('maps given epoch difference to nepali date', () => {
     // First Date
-    expect(mapDaysToDate(1)).toEqual({ date: 1, month: 0, year: 2000 })
+    expect(mapDaysToDate(1)).toEqual({ date: 1, month: 0, year: 1975 })
     // Last Date
-    expect(mapDaysToDate(33238)).toEqual({ date: 30, month: 11, year: 2090 })
+    expect(mapDaysToDate(42370)).toEqual({ date: 30, month: 11, year: 2090 })
     expect(
       mapDaysToDate(
         yearDaysMapping[getYearIndex(2077)][COMPLETED_DAYS] +
@@ -220,13 +207,13 @@ describe('mapDaysToDate', () => {
 
   it('throws if the difference is beyond min max boundaries', () => {
     expect(() => mapDaysToDate(-1)).toThrow(
-      'The epoch difference is not within the boundaries 1 - 33238'
+      'The epoch difference is not within the boundaries 1 - 42370'
     )
     expect(() => mapDaysToDate(0)).toThrow(
-      'The epoch difference is not within the boundaries 1 - 33238'
+      'The epoch difference is not within the boundaries 1 - 42370'
     )
-    expect(() => mapDaysToDate(33239)).toThrow(
-      'The epoch difference is not within the boundaries 1 - 33238'
+    expect(() => mapDaysToDate(42371)).toThrow(
+      'The epoch difference is not within the boundaries 1 - 42370'
     )
   })
 
