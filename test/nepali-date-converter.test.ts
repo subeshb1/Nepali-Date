@@ -103,6 +103,20 @@ describe('NepaliDate to English', () => {
     expect(date.getYear()).toEqual(2056)
   })
 
+  it.each(['2020/20/20', '2020/00/01', '00-01-2020', '32 02 2020', '2081/09/30', '2081/09/290'])(
+    'rejects invalid date string %s instead of rolling it over',
+    (input) => {
+      expect(() => new NepaliDate(input)).toThrow('Invalid date format')
+      expect(() => NepaliDate.parse(input)).toThrow('Invalid date format')
+    }
+  )
+
+  it('accepts a 32-day month and retains overflow for numeric arguments', () => {
+    expect(new NepaliDate('2081/02/32').format('YYYY/MM/DD')).toBe('2081/02/32')
+    expect(NepaliDate.parse('32-02-2081').format('YYYY/MM/DD')).toBe('2081/02/32')
+    expect(new NepaliDate(2020, 19, 20).format('YYYY/MM/DD')).toBe('2021/08/20')
+  })
+
   it('tests static methods', () => {
     const now = new Date()
     expect(NepaliDate.now().getAD()).toEqual({
