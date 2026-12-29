@@ -327,24 +327,23 @@ export function format(
 }
 
 export function parse(dateString: string): IYearMonthDate {
-  const OFFICIAL_FORMAT = /(\d{4})\s*([/-]|\s+)\s*(\d{1,2})\s*([/-]|\s+)\s*(\d{1,2})/
-  const GEORGIAN_FORMAT = /(\d{1,2})\s*([/-]|\s+)\s*(\d{1,2})\s*([/-]|\s+)\s*(\d{4})/
-  let match: RegExpMatchArray | null
-  match = dateString.match(OFFICIAL_FORMAT)
-  if (match !== null) {
-    return {
-      year: parseInt(match[1], 10),
-      month: parseInt(match[3], 10) - 1,
-      date: parseInt(match[5], 10),
-    }
+  const OFFICIAL_FORMAT = /^(\d{4})(?:\s*[/-]\s*|\s+)(\d{1,2})(?:\s*[/-]\s*|\s+)(\d{1,2})$/
+  const GEORGIAN_FORMAT = /^(\d{1,2})(?:\s*[/-]\s*|\s+)(\d{1,2})(?:\s*[/-]\s*|\s+)(\d{4})$/
+  const input = dateString.trim()
+  const yearFirst = input.match(OFFICIAL_FORMAT)
+  const match = yearFirst || input.match(GEORGIAN_FORMAT)
+  if (!match) {
+    throw new Error('Invalid date format')
   }
-  match = dateString.match(GEORGIAN_FORMAT)
-  if (match !== null) {
-    return {
-      year: parseInt(match[5], 10),
-      month: parseInt(match[3], 10) - 1,
-      date: parseInt(match[1], 10),
-    }
+
+  const year = parseInt(match[yearFirst ? 1 : 3], 10)
+  const month = parseInt(match[2], 10) - 1
+  const date = parseInt(match[yearFirst ? 3 : 1], 10)
+
+  // Only numeric inputs should roll over. Leave unsupported years to the existing range check.
+  const months = yearMonthDaysMapping[getYearIndex(year)]
+  if (months && (!months[month] || date < 1 || date > months[month])) {
+    throw new Error('Invalid date format')
   }
-  throw new Error('Invalid date format')
+  return { year, month, date }
 }
